@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Home | BlueGital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root { --primary: #0f172a; --accent: #0284c7; --bg: #f1f5f9; --border: #e2e8f0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar Styling */
+        .sidebar { width: 280px; background: var(--primary); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 2rem; display: flex; justify-content: center; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-logo { width: 100px; height: 100px; background: white; padding: 10px; border-radius: 12px; object-fit: contain; }
+        .nav-links { list-style: none; padding: 1.5rem 1rem; flex-grow: 1; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 0.8rem 1.2rem; border-radius: 8px; color: #94a3b8; text-decoration: none; margin-bottom: 0.5rem; transition: 0.3s; font-size: 0.85rem; }
+        .nav-item:hover, .nav-item.active { background: var(--accent); color: white; }
+
+        /* Main Content */
+        .main-wrapper { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .top-header { height: 80px; background: var(--primary); color: white; display: flex; align-items: center; justify-content: space-between; padding: 0 2.5rem; }
+
+        /* Logout Button Styling */
+        .btn-logout { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 8px; text-decoration: none; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-logout:hover { background: #ef4444; border-color: #ef4444; }
+
+        .content-area { padding: 2.5rem; overflow-y: auto; flex-grow: 1; }
+        .welcome-box { padding: 2.5rem; border-radius: 15px; color: white; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); margin-bottom: 2rem; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2); }
+        .card { background: white; border-radius: 12px; border: 1px solid var(--border); padding: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .form-input { width: 100%; padding: 1rem; border: 1.5px solid var(--border); border-radius: 10px; margin: 1rem 0; font-family: inherit; resize: none; font-size: 0.95rem; }
+        .btn-post { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 700; transition: 0.2s; display: flex; align-items: center; gap: 8px; }
+        .btn-post:hover { background: var(--accent); }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header"><img src="logo.jpeg" class="sidebar-logo"></div>
+    <nav class="nav-links">
+        <a href="adminhome.html" class="nav-item active"><i class="ph ph-house"></i> Home Dashboard</a>
+        <a href="adminprofile.html" class="nav-item"><i class="ph ph-user"></i> My Profile</a>
+        <a href="usermanagement.html" class="nav-item"><i class="ph ph-users-three"></i> User Management</a>
+        <a href="designationmaster.html" class="nav-item"><i class="ph ph-briefcase"></i> Designation Master</a>
+        <a href="policy.html" class="nav-item"><i class="ph ph-scroll"></i> Policies</a>
+        <a href="adminleave.html" class="nav-item"><i class="ph ph-calendar-x"></i> Leaves Approval</a>
+    </nav>
+</aside>
+
+<main class="main-wrapper">
+    <header class="top-header">
+        <h2>Admin Dashboard</h2>
+        <a href="index.html" class="btn-logout">
+            <i class="ph ph-sign-out"></i> Logout
+        </a>
+    </header>
+
+    <div class="content-area">
+        <div class="welcome-box">
+            <h1>Welcome Back, Administrator</h1>
+            <p>Manage announcements and system records from your central portal.</p>
+        </div>
+
+        <div class="card">
+            <h3 style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;">
+                <i class="ph ph-megaphone-simple" style="color: var(--accent)"></i> Admin Notification Center
+            </h3>
+            <form action="NotificationServlet" method="POST">
+                <input type="hidden" name="targetType" value="ALL">
+
+                <textarea name="message" class="form-input" rows="5" placeholder="Type announcement here..." required></textarea>
+
+                <button type="submit" class="btn-post">
+                    <i class="ph ph-paper-plane-tilt"></i> Publish to All Users
+                </button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Check for success status from URL parameters
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('status') === 'published') {
+            alert('Notification Published Successfully to All Users!');
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Profile | BlueGital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root { --primary: #0f172a; --accent: #0284c7; --bg: #f1f5f9; --border: #e2e8f0; --text-muted: #64748b; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 280px; background: var(--primary); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 2rem; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-logo { width: 100px; height: 100px; background: white; padding: 10px; border-radius: 12px; object-fit: contain; }
+        .nav-links { list-style: none; padding: 1.5rem 1rem; flex-grow: 1; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 0.8rem 1.2rem; border-radius: 8px; color: #94a3b8; text-decoration: none; margin-bottom: 0.5rem; font-size: 0.85rem; }
+        .nav-item.active { background: var(--accent); color: white; }
+        .main-wrapper { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .top-header { height: 80px; background: var(--primary); color: white; display: flex; align-items: center; padding: 0 2.5rem; }
+        .content-area { padding: 2.5rem; overflow-y: auto; }
+        .profile-card { background: white; border-radius: 12px; border: 1px solid var(--border); padding: 2.5rem; max-width: 800px; margin-bottom: 2rem; }
+        .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 1.5rem; }
+        .data-field label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+        .data-input { width: 100%; padding: 12px; background: #fff; border: 1px solid var(--border); border-radius: 8px; color: var(--primary); font-weight: 500; font-family: inherit; }
+        .data-input[readonly] { background: #f8fafc; color: var(--text-muted); cursor: not-allowed; }
+        .btn-save { margin-top: 1.5rem; background: var(--accent); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header"><img src="logo.jpeg" class="sidebar-logo"></div>
+    <nav class="nav-links">
+        <a href="adminhome.html" class="nav-item"><i class="ph ph-house"></i> Home Dashboard</a>
+        <a href="adminprofile.html" class="nav-item active"><i class="ph ph-user"></i> My Profile</a>
+        <a href="usermanagement.html" class="nav-item"><i class="ph ph-users-three"></i> User Management</a>
+        <a href="designationmaster.html" class="nav-item"><i class="ph ph-briefcase"></i> Designation Master</a>
+        <a href="policy.html" class="nav-item"><i class="ph ph-scroll"></i> Policies</a>
+        <a href="adminleave.html" class="nav-item"><i class="ph ph-calendar-x"></i> Leaves Approval</a>
+    </nav>
+</aside>
+<main class="main-wrapper">
+    <header class="top-header"><h2>Admin Profile Control</h2></header>
+    <div class="content-area">
+
+        <div class="profile-card">
+            <h3><i class="ph ph-shield-check"></i> Personal Identity</h3>
+            <form action="UpdateAdminProfileServlet" method="POST">
+                <div class="data-grid">
+                    <div class="data-field"><label>Admin ID</label><input type="text" id="adminId" name="empid" class="data-input" readonly></div>
+                    <div class="data-field"><label>Official Email</label><input type="text" id="adminEmail" name="email" class="data-input" readonly></div>
+                    <div class="data-field"><label>Full Name</label><input type="text" id="adminName" name="fullname" class="data-input" required></div>
+                    <div class="data-field"><label>Mobile No.</label><input type="text" id="adminPhone" name="phone" class="data-input" required></div>
+                </div>
+                <button type="submit" class="btn-save">Update Profile Details</button>
+            </form>
+        </div>
+
+        <div class="profile-card">
+            <h3><i class="ph ph-key"></i> Security & Password</h3>
+            <form action="UpdatePasswordServlet" method="POST">
+                <div class="data-grid">
+                    <div class="data-field"><label>New Password</label><input type="password" name="newPassword" class="data-input" required></div>
+                    <div class="data-field"><label>Confirm Password</label><input type="password" name="confirmPassword" class="data-input" required></div>
+                </div>
+                <button type="submit" class="btn-save" style="background: #1e293b;">Change Password</button>
+            </form>
+        </div>
+    </div>
+</main>
+<script>
+    window.onload = function() {
+        fetch('GetAdminDataServlet')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('adminId').value = data.employee_id;
+                document.getElementById('adminName').value = data.fullname;
+                document.getElementById('adminEmail').value = data.email;
+                document.getElementById('adminPhone').value = data.phone || "";
+            });
+    };
+</script>
+</body>
+</html>

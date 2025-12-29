@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Designation Master | Admin Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root { --primary: #0f172a; --accent: #0284c7; --bg: #f1f5f9; --border: #e2e8f0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 280px; background: var(--primary); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 2rem; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-logo { width: 100px; height: 100px; background: white; padding: 10px; border-radius: 12px; object-fit: contain; }
+        .nav-links { list-style: none; padding: 1.5rem 1rem; flex-grow: 1; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 0.8rem 1.2rem; border-radius: 8px; color: #94a3b8; text-decoration: none; margin-bottom: 0.5rem; transition: 0.3s; font-size: 0.85rem; }
+        .nav-item:hover, .nav-item.active { background: var(--accent); color: white; }
+        .main-wrapper { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .top-header { height: 80px; background: var(--primary); color: white; display: flex; align-items: center; justify-content: space-between; padding: 0 2.5rem; }
+        .btn-add { background: var(--accent); color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
+        .content-area { padding: 2.5rem; overflow-y: auto; flex-grow: 1; }
+        .card { background: white; border-radius: 12px; border: 1px solid var(--border); padding: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .data-table th { text-align: left; padding: 15px; background: #f8fafc; color: #64748b; border-bottom: 2px solid var(--border); font-size: 0.8rem; text-transform: uppercase; }
+        .data-table td { padding: 15px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .btn-del { color: #ef4444; border: none; background: none; cursor: pointer; font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; gap: 5px; }
+        .btn-edit { color: var(--accent); border: none; background: none; cursor: pointer; font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; gap: 5px; }
+        .edit-input { padding: 5px 10px; border: 1px solid var(--accent); border-radius: 4px; font-family: inherit; width: 80%; }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header"><img src="logo.jpeg" class="sidebar-logo"></div>
+    <nav class="nav-links">
+        <a href="adminhome.html" class="nav-item"><i class="ph ph-house"></i> Home Dashboard</a>
+        <a href="adminprofile.html" class="nav-item"><i class="ph ph-user"></i> My Profile</a>
+        <a href="usermanagement.html" class="nav-item"><i class="ph ph-users-three"></i> User Management</a>
+        <a href="designationmaster.html" class="nav-item active"><i class="ph ph-briefcase"></i> Designation Master</a>
+        <a href="policy.html" class="nav-item"><i class="ph ph-scroll"></i> Policies</a>
+        <a href="adminleave.html" class="nav-item"><i class="ph ph-calendar-x"></i> Leaves Approval</a>
+    </nav>
+</aside>
+
+<main class="main-wrapper">
+    <header class="top-header">
+        <h2>Designation Master</h2>
+        <a href="adddesignation.html" class="btn-add"><i class="ph ph-plus-circle"></i> Add New Role</a>
+    </header>
+
+    <div class="content-area">
+        <div class="card">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width: 15%;">ID</th>
+                    <th>Designation Name</th>
+                    <th style="width: 25%;">Actions</th>
+                </tr>
+                </thead>
+                <tbody id="designationBody">
+                <tr><td colspan="3" style="text-align:center;">Loading roles from database...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    function loadDesignations() {
+        fetch('DesignationServlet')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('designationBody');
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">No records found.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.map(d => `
+                    <tr id="row-${d.id}">
+                        <td>#${d.id}</td>
+                        <td id="name-container-${d.id}"><strong>${d.name}</strong></td>
+                        <td style="display: flex; gap: 15px;">
+                            <button class="btn-edit" onclick="enableEdit(${d.id}, '${d.name}')">
+                                <i class="ph ph-pencil-simple"></i> Edit
+                            </button>
+                            <form action="DesignationServlet" method="POST" style="display:inline;">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="id" value="${d.id}">
+                                <button type="submit" class="btn-del" onclick="return confirm('Delete this role?')">
+                                    <i class="ph ph-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>`).join('');
+            })
+            .catch(err => {
+                document.getElementById('designationBody').innerHTML = '<tr><td colspan="3" style="text-align:center; color:red;">Connection Error.</td></tr>';
+            });
+    }
+
+    function enableEdit(id, currentName) {
+        const container = document.getElementById(`name-container-${id}`);
+        // Replace text with a mini-form
+        container.innerHTML = `
+            <form action="DesignationServlet" method="POST" style="display: flex; gap: 10px; align-items: center;">
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="id" value="${id}">
+                <input type="text" name="newName" class="edit-input" value="${currentName}" required>
+                <button type="submit" style="background:none; border:none; color:green; cursor:pointer;"><i class="ph ph-check-circle" style="font-size: 1.2rem;"></i></button>
+                <button type="button" onclick="loadDesignations()" style="background:none; border:none; color:red; cursor:pointer;"><i class="ph ph-x-circle" style="font-size: 1.2rem;"></i></button>
+            </form>
+        `;
+    }
+
+    window.onload = loadDesignations;
+</script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Management | BlueGital Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root { --primary: #0f172a; --accent: #0284c7; --bg: #f1f5f9; --border: #e2e8f0; --text: #1e293b; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); display: flex; height: 100vh; overflow: hidden; }
+
+        .sidebar { width: 260px; background: var(--primary); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 2rem; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-logo { width: 80px; height: 80px; background: white; padding: 5px; border-radius: 10px; }
+        .nav-links { list-style: none; padding: 1.5rem 1rem; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 0.8rem 1rem; border-radius: 8px; color: #94a3b8; text-decoration: none; margin-bottom: 0.5rem; transition: 0.3s; font-size: 0.9rem; }
+        .nav-item:hover, .nav-item.active { background: var(--accent); color: white; }
+
+        .main-wrapper { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .top-header { height: 70px; background: var(--primary); color: white; display: flex; align-items: center; justify-content: space-between; padding: 0 2.5rem; }
+        .content-area { padding: 2rem; overflow-y: auto; }
+        .card { background: white; border-radius: 12px; border: 1px solid var(--border); padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th { background: #f8fafc; text-align: left; padding: 15px; font-size: 0.85rem; color: #64748b; border-bottom: 2px solid var(--border); }
+        .data-table td { padding: 15px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+
+        .action-btns { display: flex; gap: 8px; align-items: center; }
+        .btn-view { background: var(--accent); color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 5px; font-size: 0.8rem; }
+        .btn-attendance { background: #10b981; }
+        .btn-edit { background: #f59e0b; }
+        .btn-delete { background: #ef4444; }
+        .btn-save-row { background: #059669; }
+        .btn-reg { background: var(--primary); color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; }
+
+        .edit-input { width: 100%; padding: 6px; border: 1px solid var(--accent); border-radius: 4px; font-family: inherit; font-size: 0.85rem; }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+        .modal-content { background: white; margin: 2% auto; padding: 0; border-radius: 15px; width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .modal-header { padding: 1.5rem 2rem; background: var(--primary); color: white; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; }
+        .modal-body { padding: 2rem; background: #f8fafc; }
+        .view-section { background: white; padding: 1.5rem; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 1.5rem; }
+        .view-section h4 { border-bottom: 2px solid var(--bg); padding-bottom: 8px; margin-bottom: 1rem; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .info-item label { display: block; font-size: 0.75rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+        .info-item p { font-weight: 600; color: var(--text); margin-top: 4px; }
+
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 1rem; }
+        .day-label { font-weight: 700; font-size: 0.75rem; color: #94a3b8; text-align: center; text-transform: uppercase; padding-bottom: 10px; }
+        .day-cell { aspect-ratio: 1.2; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--border); font-size: 0.95rem; font-weight: 600; color: #64748b; background: white; }
+        .present { background: #dcfce7 !important; color: #166534 !important; border-color: #bbf7d0 !important; }
+        .absent { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+        .holiday-weekend { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
+        .pre-launch { background: #f8fafc !important; color: #cbd5e1 !important; border-style: dashed !important; text-decoration: line-through !important; }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header"><img src="logo.jpeg" class="sidebar-logo"></div>
+    <nav class="nav-links">
+        <a href="adminhome.html" class="nav-item"><i class="ph ph-house"></i> Home Dashboard</a>
+        <a href="adminprofile.html" class="nav-item"><i class="ph ph-user"></i> My Profile</a>
+        <a href="usermanagement.html" class="nav-item active"><i class="ph ph-users-three"></i> User Management</a>
+        <a href="designationmaster.html" class="nav-item"><i class="ph ph-briefcase"></i> Designation Master</a>
+        <a href="policy.html" class="nav-item"><i class="ph ph-article"></i> Policies</a>
+        <a href="adminleave.html" class="nav-item"><i class="ph ph-calendar-x"></i> Leaves Approval</a>
+    </nav>
+</aside>
+
+<main class="main-wrapper">
+    <header class="top-header">
+        <h2>User Management</h2>
+        <a href="register.html" class="btn-reg">+ Register New Employee</a>
+    </header>
+
+    <div class="content-area">
+        <div class="card">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Emp ID</th>
+                    <th>Full Name</th>
+                    <th>Official Email</th>
+                    <th>Designation</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody id="employee-table-body">
+                <tr><td colspan="5" style="text-align:center; padding: 2rem;">Loading registered employees...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<div id="profileModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Detailed Employee Record Audit</h3>
+            <i class="ph ph-x" style="cursor:pointer; font-size: 1.5rem;" onclick="closeModal('profileModal')"></i>
+        </div>
+        <div id="modal-content-loader" class="modal-body">
+            <p style="text-align:center;">Fetching records...</p>
+        </div>
+    </div>
+</div>
+
+<div id="attendanceModal" class="modal">
+    <div class="modal-content" style="max-width: 800px;">
+        <div class="modal-header" style="background: #10b981;">
+            <h3>Employee Attendance Heatmap</h3>
+            <i class="ph ph-x" style="cursor:pointer; font-size: 1.5rem;" onclick="closeModal('attendanceModal')"></i>
+        </div>
+        <div class="modal-body">
+            <div class="view-section">
+                <h4 id="attendance-user-name">Attendance History</h4>
+                <div class="calendar-grid" id="adminCalendarGrid">
+                    <div class="day-label">Mon</div><div class="day-label">Tue</div><div class="day-label">Wed</div>
+                    <div class="day-label">Thu</div><div class="day-label">Fri</div><div class="day-label">Sat</div>
+                    <div class="day-label">Sun</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const LAUNCH_DATE = new Date(2025, 11, 29);
+    let masterDesignations = [];
+
+    window.onload = function() {
+        fetch('DesignationServlet')
+            .then(res => res.json())
+            .then(data => { masterDesignations = data; })
+            .then(() => fetchEmployees());
+    };
+
+    function fetchEmployees() {
+        fetch('FetchAllEmployeesServlet')
+            .then(response => response.json())
+            .then(data => {
+                const tableBody = document.getElementById("employee-table-body");
+                tableBody.innerHTML = "";
+                data.forEach(emp => {
+                    const safeEmail = emp.email.replace(/[@.]/g, '');
+                    tableBody.innerHTML += `
+                        <tr id="row-${safeEmail}">
+                            <td class="col-empid">${emp.empId}</td>
+                            <td class="col-name">${emp.fullname}</td>
+                            <td class="col-email">${emp.email}</td>
+                            <td class="col-desig">${emp.designation}</td>
+                            <td class="action-btns">
+                                <button class="btn-view" onclick="openProfile('${emp.email}')" title="View Profile"><i class="ph ph-user"></i></button>
+                                <button class="btn-view btn-attendance" onclick="openAttendance('${emp.email}', '${emp.fullname}')" title="Attendance"><i class="ph ph-calendar-check"></i></button>
+                                <button class="btn-view btn-edit" onclick="enableEdit('${emp.email}', this)" title="Edit"><i class="ph ph-pencil"></i> Edit</button>
+                                <button class="btn-view btn-delete" onclick="deleteUser('${emp.email}', '${emp.fullname}')" title="Delete"><i class="ph ph-trash"></i></button>
+                            </td>
+                        </tr>`;
+                });
+            });
+    }
+
+    function enableEdit(email, btn) {
+        const safeEmail = email.replace(/[@.]/g, '');
+        const row = document.getElementById(`row-${safeEmail}`);
+        const idCell = row.querySelector('.col-empid');
+        const nameCell = row.querySelector('.col-name');
+        const desigCell = row.querySelector('.col-desig');
+
+        const oldId = idCell.innerText;
+        const oldName = nameCell.innerText;
+        const oldDesig = desigCell.innerText;
+
+        idCell.innerHTML = `<input type="text" class="edit-input" value="${oldId}">`;
+        nameCell.innerHTML = `<input type="text" class="edit-input" value="${oldName}">`;
+        let options = masterDesignations.map(d => `<option value="${d.name}" ${d.name === oldDesig ? 'selected' : ''}>${d.name}</option>`).join('');
+        desigCell.innerHTML = `<select class="edit-input">${options}</select>`;
+
+        btn.innerHTML = `<i class="ph ph-check"></i> Save`;
+        btn.className = "btn-view btn-save-row";
+        btn.onclick = function() { saveEdit(email, btn); };
+    }
+
+    function saveEdit(email, btn) {
+        const safeEmail = email.replace(/[@.]/g, '');
+        const row = document.getElementById(`row-${safeEmail}`);
+        const newId = row.querySelector('.col-empid input').value;
+        const newName = row.querySelector('.col-name input').value;
+        const newDesig = row.querySelector('.col-desig select').value;
+
+        const params = new URLSearchParams();
+        params.append("action", "update_basic");
+        params.append("email", email);
+        params.append("empid", newId);
+        params.append("fullname", newName);
+        params.append("designation", newDesig);
+
+        fetch('RegisterServlet', {
+            method: 'POST',
+            body: params
+        }).then(() => {
+            alert("Employee details updated!");
+            fetchEmployees();
+        });
+    }
+
+    function deleteUser(email, name) {
+        if (confirm(`Are you sure you want to delete ${name}?`)) {
+            const params = new URLSearchParams();
+            params.append("action", "delete");
+            params.append("email", email);
+
+            fetch('RegisterServlet', {
+                method: 'POST',
+                body: params
+            }).then(() => {
+                alert("Employee removed.");
+                fetchEmployees();
+            });
+        }
+    }
+
+    function openProfile(userEmail) {
+        document.getElementById('profileModal').style.display = 'block';
+        fetch('GetFullUserAuditServlet?email=' + userEmail)
+            .then(response => response.json())
+            .then(data => renderModalContent(data));
+    }
+
+    function openAttendance(userEmail, fullName) {
+        document.getElementById('attendanceModal').style.display = 'block';
+        document.getElementById('attendance-user-name').innerText = `Monthly History: ${fullName}`;
+        fetch('AttendanceServlet?action=monthly_status&adminEmail=' + userEmail)
+            .then(response => response.json())
+            .then(statusData => generateAdminCalendar(statusData));
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function generateAdminCalendar(statusData) {
+        const grid = document.getElementById('adminCalendarGrid');
+        const labels = grid.querySelectorAll('.day-label');
+        grid.innerHTML = '';
+        labels.forEach(l => grid.appendChild(l));
+
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let startDay = new Date(year, month, 1).getDay();
+        let offset = startDay === 0 ? 6 : startDay - 1;
+
+        for(let o=0; o<offset; o++) grid.appendChild(document.createElement('div'));
+        for (let i = 1; i <= daysInMonth; i++) {
+            const cur = new Date(year, month, i);
+            const cell = document.createElement('div');
+            cell.className = 'day-cell';
+            cell.innerText = i;
+            if (cur < LAUNCH_DATE) cell.classList.add('pre-launch');
+            else if (cur.getDay() === 0 || cur.getDay() === 6) cell.classList.add('holiday-weekend');
+            else if (i <= now.getDate()) {
+                if (statusData[i]) cell.classList.add('present');
+                else if (i < now.getDate()) cell.classList.add('absent');
+            }
+            grid.appendChild(cell);
+        }
+    }
+
+    function renderModalContent(data) {
+        const container = document.getElementById('modal-content-loader');
+        let qualRows = data.quals.length ? data.quals.map(q => `<tr><td>${q.name}</td><td>${q.year}</td><td>${q.grade}</td><td>${q.perc}%</td></tr>`).join('') : "<tr><td colspan='4' style='text-align:center;'>No records</td></tr>";
+        let expRows = data.exps.length ? data.exps.map(e => `<tr><td>${e.company}</td><td>${e.desig}</td><td>${e.joined}</td><td>${e.left}</td></tr>`).join('') : "<tr><td colspan='4' style='text-align:center;'>No records</td></tr>";
+
+        container.innerHTML = `
+            <div class="view-section">
+                <h4><i class="ph ph-user-circle"></i> 1. Personal Identity</h4>
+                <div class="info-grid">
+                    <div class="info-item"><label>Full Name</label><p>${data.user.fullname || 'N/A'}</p></div>
+                    <div class="info-item"><label>DOB</label><p>${data.user.dob || 'N/A'}</p></div>
+                    <div class="info-item"><label>Gender</label><p>${data.user.gender || 'N/A'}</p></div>
+                    <div class="info-item"><label>Aadhar</label><p>${data.user.aadhar || 'Not Provided'}</p></div>
+                    <div class="info-item"><label>PAN</label><p>${data.user.pan || 'Not Provided'}</p></div>
+                </div>
+            </div>
+            <div class="view-section">
+                <h4><i class="ph ph-phone"></i> 2. Family & Contact Details</h4>
+                <div class="info-grid">
+                    <div class="info-item"><label>Personal Mobile</label><p>${data.user.phone || 'N/A'}</p></div>
+                    <div class="info-item"><label>Father's Mobile</label><p>${data.user.m_father || 'N/A'}</p></div>
+                    <div class="info-item"><label>Mother's Mobile</label><p>${data.user.m_mother || 'N/A'}</p></div>
+                    <div class="info-item"><label>Guardian's Mobile</label><p>${data.user.m_guardian || 'N/A'}</p></div>
+                </div>
+            </div>
+            <div class="view-section">
+                <h4><i class="ph ph-map-pin"></i> 3. Address History</h4>
+                <div class="info-grid">
+                    <div class="info-item" style="grid-column: span 2;"><label>Permanent Address</label><p>${data.user.p_addr || 'N/A'}</p></div>
+                    <div class="info-item" style="grid-column: span 2;"><label>Communication Address</label><p>${data.user.c_addr || 'N/A'}</p></div>
+                </div>
+            </div>
+            <div class="view-section">
+                <h4><i class="ph ph-briefcase"></i> 4. Professional Details</h4>
+                <div class="info-grid">
+                    <div class="info-item"><label>Designation</label><p>${data.user.designation || 'N/A'}</p></div>
+                    <div class="info-item"><label>Date of Joining</label><p>${data.user.doj || 'N/A'}</p></div>
+                    <div class="info-item"><label>PF No</label><p>${data.user.pf_num || 'N/A'}</p></div>
+                </div>
+            </div>
+            <div class="view-section">
+                <h4><i class="ph ph-graduation-cap"></i> 5. Qualifications</h4>
+                <table class="data-table"><thead><tr><th>Degree</th><th>Year</th><th>Grade</th><th>%</th></tr></thead><tbody>${qualRows}</tbody></table>
+            </div>
+            <div class="view-section">
+                <h4><i class="ph ph-buildings"></i> 6. Experience History</h4>
+                <table class="data-table"><thead><tr><th>Company</th><th>Role</th><th>Joined</th><th>Left</th></tr></thead><tbody>${expRows}</tbody></table>
+            </div>
+        `;
+    }
+</script>
+</body>
+</html>
